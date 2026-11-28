@@ -22,6 +22,7 @@
     'uniform float u_flowSpeed;',
     'uniform float u_sheenIntensity;',
     'uniform vec2 u_mouse;',
+    'uniform float u_mouseAmt;',
     '',
     '#define PI 3.14159265359',
     '',
@@ -193,15 +194,16 @@
     '',
     '  float t=u_time*u_flowSpeed;',
     '',
-    '  // Primary light — follows cursor for shimmering highlights',
+    '  // Primary light — drifts gently toward the cursor',
     '  vec3 L1=normalize(vec3(',
     '    0.4+sin(t*0.07)*0.3,',
     '    0.9+cos(t*0.09)*0.15,',
     '    0.8',
     '  ));',
-    '  if (u_mouse.x > 0.0) {',
+    '  if (u_mouseAmt > 0.0) {',
     '    vec2 mUV = u_mouse / u_res - 0.5;',
-    '    L1 = normalize(vec3(mUV.x * 2.0, mUV.y * 2.0 + 0.5, 0.8));',
+    '    vec3 Lm = normalize(vec3(mUV.x, mUV.y + 0.5, 0.8));',
+    '    L1 = normalize(mix(L1, Lm, u_mouseAmt * 0.45));',
     '  }',
     '  vec3 L2=normalize(vec3(',
     '    -0.7+cos(t*0.06)*0.2,',
@@ -327,18 +329,24 @@
   var uFlowSpeed = gl.getUniformLocation(prog, 'u_flowSpeed');
   var uSheenIntensity = gl.getUniformLocation(prog, 'u_sheenIntensity');
   var uMouse = gl.getUniformLocation(prog, 'u_mouse');
-  var flowSpeedVal = 0.4;
+  var uMouseAmt = gl.getUniformLocation(prog, 'u_mouseAmt');
+  var flowSpeedVal = 0.2;
   var sheenIntensityVal = 1.0;
 
   // Render at 1x CSS pixels — soft folds look identical upscaled
   var dpr = 1.0;
-  var mouseX = -1.0, mouseY = -1.0;
+  // The light eases toward the cursor rather than snapping to it
+  var EASE = 0.025;
+  var targetX = 0, targetY = 0, targetAmt = 0;
+  var mouseX = 0, mouseY = 0, mouseAmt = 0;
   window.addEventListener('mousemove', function (e) {
-    mouseX = e.clientX * dpr;
-    mouseY = (window.innerHeight - e.clientY) * dpr;
+    targetX = e.clientX * dpr;
+    targetY = (window.innerHeight - e.clientY) * dpr;
+    if (mouseAmt === 0) { mouseX = targetX; mouseY = targetY; }
+    targetAmt = 1;
   });
   document.documentElement.addEventListener('mouseleave', function () {
-    mouseX = -1.0; mouseY = -1.0;
+    targetAmt = 0;
   });
   var needsResize = true;
   var running = true;
@@ -361,7 +369,12 @@
     gl.uniform1f(uTime, prefersReduced ? 0.0 : now * 0.001);
     gl.uniform1f(uFlowSpeed, flowSpeedVal);
     gl.uniform1f(uSheenIntensity, sheenIntensityVal);
+    mouseX += (targetX - mouseX) * EASE;
+    mouseY += (targetY - mouseY) * EASE;
+    mouseAmt += (targetAmt - mouseAmt) * EASE;
+    if (mouseAmt < 0.001 && targetAmt === 0) mouseAmt = 0;
     gl.uniform2f(uMouse, mouseX, mouseY);
+    gl.uniform1f(uMouseAmt, mouseAmt);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     requestAnimationFrame(render);
   }
