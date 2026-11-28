@@ -1,10 +1,10 @@
 /* ===== Reset ===== */
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
-/* Absans — self-hosted, Regular only; bold weights are synthesized by the browser */
+/* Hauora (SIL OFL) — self-hosted, Regular only; bold weights are synthesized by the browser */
 @font-face {
-  font-family: 'Absans';
-  src: url('fonts/Absans-Regular.woff') format('woff');
+  font-family: 'Hauora';
+  src: url('fonts/Hauora-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -17,7 +17,7 @@
   --rule: rgba(255, 255, 255, 0.28);
   --base: #0b1110;
 
-  --font-head: 'Absans', 'Helvetica Neue', Arial, sans-serif;
+  --font-head: 'Hauora', 'Helvetica Neue', Arial, sans-serif;
 
   /* Type scale: xl matches the hero */
   --size-xl: clamp(1.4rem, 3vw, 2.6rem);
@@ -168,7 +168,7 @@ h1, h2, h3, h4 { font-family: var(--font-head); font-weight: 400; }
   text-align: left;
 }
 
-/* Absans throughout; bold is used for emphasis on the speaking and contact slides */
+/* Hauora throughout; bold is used for emphasis on the speaking and contact slides */
 .contact h2 { font-weight: 700; }
 
 .box { background: var(--box); padding: var(--box-pad); }
