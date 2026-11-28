@@ -122,10 +122,11 @@ h1, h2, h3, h4 { font-family: var(--font-head); font-weight: 400; }
 
 /* Name and roles share one style: same size, weight and case */
 .hero-name, .hero-role {
-  font-size: var(--size-xl);
+  font-size: clamp(1rem, 1.8vw, 1.5rem);
   font-weight: 400;
-  line-height: 1.25;
-  text-transform: lowercase;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
   white-space: nowrap;
 }
 .hero-name { margin-bottom: 0.2rem; }
