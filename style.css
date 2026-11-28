@@ -64,6 +64,19 @@ h1, h2, h3, h4 { font-family: var(--font-head); font-weight: 400; }
 
 ::selection { background: var(--white); color: var(--base); }
 
+/* ===== Silk background (silk.js): fixed WebGL canvas behind every screen ===== */
+#silk {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  display: block;
+  pointer-events: none;
+}
+.has-silk body { background: transparent; }
+.has-silk .hero, .has-silk .screen { background: transparent; }
+
 /* ===== Screens: one viewport each, with its own copy of the background ===== */
 .hero, .screen {
   position: relative;
