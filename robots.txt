@@ -1,5 +1,6 @@
 # All crawlers, including AI search and answer engines, are welcome
 User-agent: *
 Allow: /
+Disallow: /rick70th/
 
 Sitemap: https://nadiagarfunkel.com/sitemap.xml

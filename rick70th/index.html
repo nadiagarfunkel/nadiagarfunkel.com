@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>What's Next, Rick?</title>
+<style>
+  @font-face {
+    font-family: 'Hauora';
+    src: url('../fonts/Hauora-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+  }
+
+  :root {
+    --ink: #1d1a17;
+    --paper: #f6efe2;
+    --frame: #fff9ee;
+    --line: rgba(255, 255, 255, 0.85);
+    /* Shirt colors: loud on purpose */
+    --c1: #ff5a36;
+    --c2: #1fb5a8;
+    --c3: #ffc531;
+    --c4: #ff4f9a;
+    --c5: #4b6bff;
+    --right: #1f9e5a;
+    --wrong: #d8452b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { min-height: 100%; }
+
+  body {
+    font-family: 'Hauora', 'Helvetica Neue', Arial, sans-serif;
+    background: var(--ink);
+    color: var(--paper);
+    display: flex;
+    justify-content: center;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 560px;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 18px 16px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Top bar: film-style frame counter and the Rick-o-meter */
+  .bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(246, 239, 226, 0.6);
+  }
+  .bar strong { color: var(--c3); font-weight: 400; }
+  .bar span:first-child { white-space: nowrap; }
+  .bar span:last-child { text-align: right; }
+
+  /* Photo inside rangefinder-style bright-line corners */
+  .viewfinder {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    background: #2a2622;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .viewfinder img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .viewfinder::after {
+    content: '';
+    position: absolute;
+    inset: 9%;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--line), var(--line)) top left / 22px 2px no-repeat,
+      linear-gradient(var(--line), var(--line)) top left / 2px 22px no-repeat,
+      linear-gradient(var(--line), var(--line)) top right / 22px 2px no-repeat,
+      linear-gradient(var(--line), var(--line)) top right / 2px 22px no-repeat,
+      linear-gradient(var(--line), var(--line)) bottom left / 22px 2px no-repeat,
+      linear-gradient(var(--line), var(--line)) bottom left / 2px 22px no-repeat,
+      linear-gradient(var(--line), var(--line)) bottom right / 22px 2px no-repeat,
+      linear-gradient(var(--line), var(--line)) bottom right / 2px 22px no-repeat;
+  }
+
+  /* Placeholder until the real photo is in photos/ */
+  .placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18%;
+    text-align: center;
+    font-size: 15px;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.92);
+    background: linear-gradient(135deg, var(--a), var(--b));
+  }
+
+  .kicker {
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--c2);
+  }
+
+  .text {
+    font-size: 19px;
+    line-height: 1.5;
+  }
+  .text em { font-style: normal; color: var(--c3); }
+
+  .reply {
+    font-size: 17px;
+    line-height: 1.5;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: rgba(246, 239, 226, 0.08);
+    border-left: 4px solid var(--c3);
+  }
+  .reply.right { border-left-color: var(--right); }
+  .reply.wrong { border-left-color: var(--wrong); }
+  .reply .tag {
+    display: block;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .reply.right .tag { color: #6fdc9d; }
+  .reply.wrong .tag { color: #ff8a73; }
+
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: auto;
+  }
+
+  button {
+    font: inherit;
+    font-size: 17px;
+    text-align: left;
+    padding: 15px 18px;
+    border: 0;
+    border-radius: 12px;
+    color: var(--ink);
+    background: var(--bg, var(--c3));
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+    transition: transform 0.08s;
+  }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
+  button:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
+  button.ghost {
+    background: transparent;
+    color: var(--paper);
+    border: 1px solid rgba(246, 239, 226, 0.35);
+    box-shadow: none;
+  }
+  button .done { float: right; opacity: 0.7; }
+
+  /* Birthday card */
+  .card {
+    background: var(--frame);
+    color: var(--ink);
+    border-radius: 14px;
+    padding: 22px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .card h1 {
+    font-weight: 400;
+    font-size: 30px;
+    line-height: 1.15;
+  }
+  .card .stripes {
+    height: 10px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, var(--c1) 0 20%, var(--c3) 20% 40%, var(--c2) 40% 60%, var(--c4) 60% 80%, var(--c5) 80%);
+  }
+  .sheet {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 8px;
+    background: #111;
+    border-radius: 6px;
+  }
+  .sheet .cell {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border-radius: 2px;
+    background: #2a2622;
+  }
+  .sheet img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sheet .placeholder { font-size: 10px; padding: 6px; }
+  .messages { display: flex; flex-direction: column; gap: 10px; }
+  .messages p { font-size: 16px; line-height: 1.45; }
+  .messages span { display: block; font-size: 13px; color: #7a6f63; margin-top: 2px; }
+  .stats { font-size: 14px; color: #5d544b; line-height: 1.5; }
+
+  .fade { animation: fade 0.35s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .fade { animation: none; } }
+</style>
+</head>
+<body>
+<main class="app" id="app" aria-live="polite"></main>
+
+<script>
+/* ============================================================
+   CONTENT — everything Rick reads lives here.
+   Photos: put files in rick70th/photos/ with these names.
+   Until a file exists, a colored placeholder shows the caption.
+   ============================================================ */
+var PHOTOS = {
+  rick:      { file: 'rick.jpg',      caption: 'Photo: Rick, ideally in a two-collar outfit' },
+  sleep:     { file: 'sleep.jpg',     caption: 'Photo: a bed, a sunrise, or Rick napping' },
+  closet:    { file: 'closet.jpg',    caption: 'Photo: Rick’s loudest shirt (or shoes)' },
+  hub:       { file: 'hub.jpg',       caption: 'Photo: Rick looking out at the day' },
+  bikes:     { file: 'bikes.jpg',     caption: 'Photo: the bike collection' },
+  ride:      { file: 'ride.jpg',      caption: 'Photo: Rick on a ride' },
+  view:      { file: 'view.jpg',      caption: 'Photo: a view from a ride' },
+  leica:     { file: 'leica.jpg',     caption: 'Photo: Rick with the Leica' },
+  market:    { file: 'market.jpg',    caption: 'Photo: something Rick has shot' },
+  portrait:  { file: 'portrait.jpg',  caption: 'Photo: a portrait Rick took' },
+  zoey:      { file: 'zoey.jpg',      caption: 'Photo: Zoey' },
+  rickzoey:  { file: 'rick-zoey.jpg', caption: 'Photo: Rick and Zoey together' },
+  shoes:     { file: 'shoes.jpg',     caption: 'Photo: Rick’s shoes (Zoey’s masterpiece)' },
+  sunset:    { file: 'sunset.jpg',    caption: 'Photo: golden hour' },
+  family:    { file: 'family.jpg',    caption: 'Photo: the whole family' }
+};
+
+// Placeholder gradients cycle through the shirt colors
+var GRADIENTS = [
+  ['#ff5a36', '#ffc531'], ['#1fb5a8', '#4b6bff'], ['#ff4f9a', '#ff5a36'],
+  ['#4b6bff', '#1fb5a8'], ['#ffc531', '#ff4f9a']
+];
+
+// Messages for the birthday card (replace with the real ones)
+var MESSAGES = [
+  { text: 'Happy 70th! Message from Nadia goes here.', from: 'Nadia' },
+  { text: 'Message from Zoey goes here (dictated, probably).', from: 'Zoey, age 6' },
+  { text: 'Message from someone else goes here.', from: 'Family' }
+];
+
+// Photos shown on the final contact sheet
+var SHEET = ['rick', 'rickzoey', 'bikes', 'leica', 'zoey', 'family'];
+
+/*
+   Scene types:
+   - story:    text + choices. A choice can show a `reply` before moving on.
+   - question: a camera/cycling question. One option is `right: true`.
+   Effects on choices: money (counts “It’s only money”), path (marks a path done).
+*/
+var SCENES = {
+  start: {
+    photo: 'rick',
+    kicker: 'Day 1 of retirement',
+    text: '6:00 a.m. Your body woke up for work. <em>Your calendar did not.</em>',
+    choices: [
+      { label: 'Go back to sleep', to: 'sleep' },
+      { label: 'Get dressed', to: 'closet' },
+      { label: 'Grab the Leica', to: 'closet', reply: 'Bold. But you can’t go out in pajamas. Even you have standards. Sort of.' }
+    ]
+  },
+
+  sleep: {
+    photo: 'sleep',
+    kicker: '6:01 a.m.',
+    text: 'You put the mask back on. Fighter-pilot chic. You drift off like a man with nowhere to be…',
+    choices: [
+      { label: 'Keep sleeping', to: 'closet', reply: '…and wake up at 6:04. Old habits. Fine. Time to get dressed.' }
+    ]
+  },
+
+  closet: {
+    photo: 'closet',
+    kicker: 'The big decision',
+    text: 'You open the closet. It is extremely colorful in there. <em>How many collars today?</em>',
+    choices: [
+      { label: 'One collar, like a normal person', to: 'hub', reply: 'Your family calls to ask if you’re feeling okay.' },
+      { label: 'Two collars, both popped', to: 'hub', reply: 'Classic. The neighbors shield their eyes. A passing bird stops to look.' },
+      { label: 'Three layered button-ups. It’s a birthday week.', to: 'hub', reply: 'Fashion week has called. Twice. You let it go to voicemail.' }
+    ]
+  },
+
+  hub: {
+    photo: 'hub',
+    kicker: 'What’s next?',
+    text: 'Dressed (loudly) and caffeinated. The whole day is yours. <em>No meetings. No emails. No boss.</em> Where to?',
+    hub: true,
+    choices: [
+      { label: 'Ride one of the bikes', to: 'bike1', path: 'bike' },
+      { label: 'Take the Leica out', to: 'photo1', path: 'photo' },
+      { label: 'Hang out with Zoey', to: 'zoey1', path: 'zoey' },
+      { label: 'Call it a day', to: 'ending', ghost: true, needsOne: true }
+    ]
+  },
+
+  /* ---------- Bike path ---------- */
+  bike1: {
+    photo: 'bikes',
+    kicker: 'The garage',
+    text: 'Six very good bikes stare back at you. Each one thinks it’s your favorite.',
+    choices: [
+      { label: 'The road bike. Obviously.', to: 'bike2' },
+      { label: 'The gravel bike. Adventure.', to: 'bike2' },
+      { label: 'Honestly? Time for a seventh.', to: 'bike2', money: true,
+        reply: 'The bike shop guy greets you by name. Someone gasps at the price tag. You shrug: <em>“It’s only money.”</em>' }
+    ]
+  },
+
+  bike2: {
+    type: 'question',
+    photo: 'ride',
+    kicker: 'Very important cycling science',
+    text: 'The correct number of bikes to own is…',
+    options: [
+      { label: 'However many fit in the garage', reply: 'Close. But garages can be expanded.' },
+      { label: 'N + 1, where N is the number you own now', right: true, reply: 'Peer-reviewed. Irrefutable. Your family has stopped arguing.' },
+      { label: 'Six is plenty', reply: 'Nobody believes you, including you.' }
+    ],
+    next: 'bike3'
+  },
+
+  bike3: {
+    type: 'question',
+    photo: 'view',
+    kicker: 'Mid-ride photo stop',
+    text: 'You stop at the top of a climb. Huge view. You pull out the Leica. <em>Where do you put the horizon?</em>',
+    options: [
+      { label: 'Dead center, nice and balanced', reply: 'It works, but it splits the photo in two. Try the top or bottom third.' },
+      { label: 'On the top or bottom third of the frame', right: true, reply: 'Rule of thirds. More sky for drama, more land for detail. Gorgeous.' },
+      { label: 'Tilted, for energy', reply: 'Your photo looks like it’s sliding off the table. Keep it level.' }
+    ],
+    next: 'bike4'
+  },
+
+  bike4: {
+    type: 'question',
+    photo: 'ride',
+    kicker: 'A rider whizzes past',
+    text: 'Your riding buddy flies by and you want them sharp, not a blur. <em>What shutter speed?</em>',
+    options: [
+      { label: '1/15 s', reply: 'Your photo is a colorful smear. Honestly, it matches your shirt.' },
+      { label: '1/60 s', reply: 'Still blurry. Bikes are fast and you are, frankly, also fast.' },
+      { label: '1/1000 s', right: true, reply: 'Frozen mid-pedal. Lycra has never looked so crisp.' }
+    ],
+    next: 'hub'
+  },
+
+  /* ---------- Photo path ---------- */
+  photo1: {
+    type: 'question',
+    photo: 'leica',
+    kicker: 'You and the Leica',
+    text: 'Retired, together. Your Leica is a rangefinder. <em>How do you know your shot is in focus?</em>',
+    options: [
+      { label: 'It beeps', reply: 'Leicas don’t beep. Leicas judge silently.' },
+      { label: 'Line up the two ghost images in the little focus patch', right: true, reply: 'The double image snaps into one. Very satisfying. Very Leica.' },
+      { label: 'Squint and hope', reply: 'A time-honored technique, but the focus patch works better.' }
+    ],
+    next: 'photo2'
+  },
+
+  photo2: {
+    type: 'question',
+    photo: 'market',
+    kicker: 'The farmers market',
+    text: 'A gorgeous pile of heirloom tomatoes. <em>How do you frame it?</em>',
+    options: [
+      { label: 'Step back and get the whole market in', reply: 'Now the tomatoes are tiny dots. Get closer!' },
+      { label: 'Get close and fill the frame', right: true, reply: 'Robert Capa: “If your pictures aren’t good enough, you’re not close enough.”' },
+      { label: 'Hold your hand in the shot for scale', reply: 'Your thumb is now the main subject. A bold choice.' }
+    ],
+    next: 'photo3'
+  },
+
+  photo3: {
+    photo: 'leica',
+    kicker: 'A stranger approaches',
+    text: '“Is that a Leica? Those cost a fortune!”',
+    choices: [
+      { label: '“It’s only money.”', to: 'photo4', money: true, reply: 'The stranger nods slowly. You have won this exchange.' },
+      { label: 'Explain the history of Leica (45 minutes)', to: 'photo4', reply: 'They’ve left. You finish the story anyway.' },
+      { label: 'Tuck it into your jacket', to: 'photo4', reply: 'It doesn’t fit. Nothing hides under three collars.' }
+    ]
+  },
+
+  photo4: {
+    type: 'question',
+    photo: 'market',
+    kicker: 'High noon',
+    text: 'Bright midday sun. ISO 100, aperture at f/16. <em>What shutter speed?</em>',
+    options: [
+      { label: '1/15 s', reply: 'Your photo is now a white rectangle. Very conceptual.' },
+      { label: '1/125 s', right: true, reply: 'The “Sunny 16” rule: at f/16 in full sun, shutter speed is about 1 over your ISO.' },
+      { label: '1/4000 s', reply: 'Basically black. A photo of the inside of your lens cap.' }
+    ],
+    next: 'photo5'
+  },
+
+  photo5: {
+    type: 'question',
+    photo: 'portrait',
+    kicker: 'A portrait',
+    text: 'You want a vendor sharp, with the background melting into a dreamy blur. <em>Which aperture?</em>',
+    options: [
+      { label: 'f/2', right: true, reply: 'Wide open. Soft background, sharp face. That Leica glow.' },
+      { label: 'f/11', reply: 'Everything is sharp, including the trash can behind them.' },
+      { label: 'f/22', reply: 'Even the clouds are in focus. The vendor is not impressed.' }
+    ],
+    next: 'photo6'
+  },
+
+  photo6: {
+    type: 'question',
+    photo: 'portrait',
+    kicker: 'Framing',
+    text: 'Your subject is standing near the edge of the frame. <em>Which way should they face?</em>',
+    options: [
+      { label: 'Into the frame, toward the empty space', right: true, reply: 'Give them room to look into. Photographers call it “lead room.”' },
+      { label: 'Out of the frame', reply: 'Now they look like they’re trying to leave your photo. Relatable, but no.' },
+      { label: 'Doesn’t matter', reply: 'It matters! Facing into the frame keeps your eye inside the photo.' }
+    ],
+    next: 'hub'
+  },
+
+  /* ---------- Zoey path ---------- */
+  zoey1: {
+    photo: 'zoey',
+    kicker: 'Zoey arrives',
+    text: 'She is six. She has a plan. <em>You are not in charge.</em>',
+    choices: [
+      { label: 'Playground', to: 'zoey2', reply: 'She runs straight for the tallest slide. You bring the Leica.' },
+      { label: 'Ice cream', to: 'zoey2', money: true,
+        reply: 'She orders the biggest one, with extra toppings. You look at the price. <em>“It’s only money.”</em>' }
+    ]
+  },
+
+  zoey2: {
+    type: 'question',
+    photo: 'zoey',
+    kicker: 'Moving target',
+    text: 'Zoey has not stopped moving in 40 minutes. <em>How do you get a sharp photo?</em>',
+    options: [
+      { label: 'Ask her to stand still', reply: 'She stands still for 0.4 seconds. Then she’s gone.' },
+      { label: 'Fast shutter speed, 1/500 s or faster', right: true, reply: 'Got her mid-giggle. Frame-worthy.' },
+      { label: 'A long exposure', reply: 'You now have a photo of a friendly ghost.' }
+    ],
+    next: 'zoey3'
+  },
+
+  zoey3: {
+    type: 'question',
+    photo: 'rickzoey',
+    kicker: 'Grandpa’s angle',
+    text: 'You’re taking Zoey’s portrait. <em>Where should the camera be?</em>',
+    options: [
+      { label: 'At your eye level, looking down', reply: 'She looks very small and slightly annoyed.' },
+      { label: 'Crouched down at her eye level', right: true, reply: 'Now she looks like the hero of the story. Which, let’s be honest, she is.' },
+      { label: 'Way up high on a bench', reply: 'A security camera angle. She waves at you suspiciously.' }
+    ],
+    next: 'zoey4'
+  },
+
+  zoey4: {
+    photo: 'shoes',
+    kicker: 'Role reversal',
+    text: 'Zoey reaches for the Leica. <em>“My turn.”</em>',
+    choices: [
+      { label: 'Hand it over (carefully)', to: 'hub', reply: 'She takes 47 photos of your shoes. Honestly? They’re very photogenic.' },
+      { label: 'Hand it over (strap around her neck, very carefully)', to: 'hub', reply: 'She takes 47 photos of your shoes. Honestly? They’re very photogenic.' }
+    ]
+  }
+};
+
+var ENDINGS = {
+  contact: {
+    title: 'The Contact Sheet Ending',
+    text: 'You rode, you shot, you spent the day with Zoey. You did it all, and it was only day one. Retirement looks good on you.'
+  },
+  golden: {
+    title: 'The Golden Hour Ending',
+    text: 'Sharp focus, perfect exposure, lovely framing. You’re officially a photographer now. Ansel Adams is nervous.'
+  },
+  money: {
+    title: 'The “It’s Only Money” Ending',
+    text: 'A new bike, the biggest ice cream, a Leica defended with honor. Your accountant is concerned. You are not.'
+  },
+  longexp: {
+    title: 'The Long Exposure Ending',
+    text: 'A slow, easy, happy day. No rush. That’s the whole point of retirement.'
+  }
+};
+
+/* ============================================================
+   ENGINE
+   ============================================================ */
+var app = document.getElementById('app');
+var state;
+
+function reset() {
+  state = { frame: 0, right: 0, asked: 0, money: 0, done: {} };
+}
+
+var RANKS = [
+  [0, 'Point-and-shooter'],
+  [2, 'Weekend shooter'],
+  [4, 'Leica guy'],
+  [6, 'Insufferable at dinner parties'],
+  [8, 'Ansel Adams is nervous']
+];
+function rank() {
+  var r = RANKS[0][1];
+  RANKS.forEach(function (x) { if (state.right >= x[0]) r = x[1]; });
+  return r;
+}
+
+function photoHTML(key, i) {
+  var p = PHOTOS[key] || { file: '', caption: '' };
+  var g = GRADIENTS[(i || 0) % GRADIENTS.length];
+  return '<div class="placeholder" style="--a:' + g[0] + ';--b:' + g[1] + '">' + p.caption + '</div>' +
+    '<img src="photos/' + p.file + '" alt="" onload="this.previousElementSibling.remove()" onerror="this.remove()">';
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+  });
+}
+
+function shell(sceneKey, photoKey, inner) {
+  state.frame++;
+  var keys = Object.keys(PHOTOS);
+  app.innerHTML =
+    '<div class="bar"><span>Frame ' + String(state.frame).padStart(2, '0') + '</span>' +
+    '<span>Rick-o-meter: <strong>' + rank() + '</strong></span></div>' +
+    '<div class="viewfinder fade">' + photoHTML(photoKey, keys.indexOf(photoKey)) + '</div>' +
+    '<div class="fade" style="display:flex;flex-direction:column;gap:14px;flex:1">' + inner + '</div>';
+  window.scrollTo(0, 0);
+}
+
+function buttons(list) {
+  var colors = ['var(--c3)', 'var(--c2)', 'var(--c4)', 'var(--c1)', 'var(--c5)'];
+  return '<div class="choices">' + list.map(function (b, i) {
+    return '<button data-i="' + i + '"' + (b.ghost ? ' class="ghost"' : ' style="--bg:' + colors[i % colors.length] + '"') + '>' +
+      b.label + (b.doneMark ? '<span class="done">✓</span>' : '') + '</button>';
+  }).join('') + '</div>';
+}
+
+function bind(handlers) {
+  app.querySelectorAll('.choices button').forEach(function (btn) {
+    btn.addEventListener('click', function () { handlers[+btn.dataset.i](); });
+  });
+  var first = app.querySelector('.choices button');
+  if (first) first.focus({ preventScroll: true });
+}
+
+function show(key) {
+  if (key === 'ending') return ending();
+  var s = SCENES[key];
+  if (s.type === 'question') return question(s);
+
+  var choices = s.choices.filter(function (c) {
+    return !c.needsOne || Object.keys(state.done).length > 0;
+  }).map(function (c) {
+    return Object.assign({}, c, { doneMark: c.path && state.done[c.path] });
+  });
+
+  shell(key, s.photo,
+    '<div class="kicker">' + s.kicker + '</div>' +
+    '<p class="text">' + s.text + '</p>' + buttons(choices));
+
+  bind(choices.map(function (c) {
+    return function () {
+      if (c.money) state.money++;
+      if (c.path) state.done[c.path] = true;
+      if (c.reply) aside(s, c.reply, c.to);
+      else show(c.to);
+    };
+  }));
+}
+
+// A choice's reply, shown on the same photo before moving on
+function aside(s, reply, to) {
+  shell(null, s.photo,
+    '<div class="kicker">' + s.kicker + '</div>' +
+    '<div class="reply">' + reply + '</div>' +
+    buttons([{ label: 'Continue' }]));
+  bind([function () { show(to); }]);
+}
+
+function question(s) {
+  shell(null, s.photo,
+    '<div class="kicker">' + s.kicker + '</div>' +
+    '<p class="text">' + s.text + '</p>' + buttons(s.options));
+
+  bind(s.options.map(function (o) {
+    return function () {
+      state.asked++;
+      if (o.right) state.right++;
+      var right = s.options.filter(function (x) { return x.right; })[0];
+      shell(null, s.photo,
+        '<div class="kicker">' + s.kicker + '</div>' +
+        '<div class="reply ' + (o.right ? 'right' : 'wrong') + '">' +
+          '<span class="tag">' + (o.right ? 'Nailed the shot' : 'Missed it · Answer: ' + esc(right.label)) + '</span>' +
+          o.reply + '</div>' +
+        buttons([{ label: 'Continue' }]));
+      bind([function () { show(s.next); }]);
+    };
+  }));
+}
+
+function ending() {
+  var allDone = state.done.bike && state.done.photo && state.done.zoey;
+  var e = allDone ? ENDINGS.contact
+    : (state.asked && state.right / state.asked >= 0.8) ? ENDINGS.golden
+    : state.money >= 2 ? ENDINGS.money
+    : ENDINGS.longexp;
+
+  shell(null, 'sunset',
+    '<div class="kicker">The end of day one</div>' +
+    '<p class="text"><em>' + e.title + '</em></p>' +
+    '<p class="text" style="font-size:17px">' + e.text + '</p>' +
+    buttons([{ label: 'Open your birthday card' }]));
+  bind([card]);
+}
+
+function card() {
+  var keys = Object.keys(PHOTOS);
+  app.innerHTML =
+    '<div class="card fade">' +
+      '<div class="stripes"></div>' +
+      '<h1>Happy 70th,<br>Rick!</h1>' +
+      '<div class="sheet">' + SHEET.map(function (k) {
+        return '<div class="cell">' + photoHTML(k, keys.indexOf(k)) + '</div>';
+      }).join('') + '</div>' +
+      '<div class="messages">' + MESSAGES.map(function (m) {
+        return '<p>' + esc(m.text) + '<span>— ' + esc(m.from) + '</span></p>';
+      }).join('') + '</div>' +
+      '<p class="stats">Shots nailed: ' + state.right + ' of ' + state.asked +
+        ' · “It’s only money” count: ' + state.money +
+        ' · Final rank: ' + rank() + '</p>' +
+      '<div class="stripes"></div>' +
+    '</div>' +
+    buttons([{ label: 'Play again', ghost: true }]);
+  bind([function () { reset(); show('start'); }]);
+  window.scrollTo(0, 0);
+}
+
+reset();
+show('start');
+</script>
+</body>
+</html>
