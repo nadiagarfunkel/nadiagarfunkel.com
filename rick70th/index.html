@@ -258,22 +258,24 @@ var PHOTOS = {
   hub:       { file: 'tie.jpg',     pos: 'center 38%' },
   victory:   { file: 'stadium.jpg', pos: 'center 30%' },
   family:    { file: 'family.jpg',  pos: 'center 55%' },
+  zoey:      { file: 'zoey-ski.jpg', pos: 'center 48%' },
+  rickzoey:  { file: 'zoey-ski.jpg', pos: 'center 42%' },
+  leica:     { file: 'interview.jpg', pos: 'center 40%' },
+  er:        { file: 'er.jpg',      pos: 'center 45%' },
+  cutout:    { file: 'ski-cutout.jpg', pos: 'center 68%' },
   // Illustrated cards until real photos replace them
   sleep:     { icon: '😴', caption: '6:01 a.m.' },
   bikes:     { icon: '🚲🚲🚲<br>🚲🚲🚲', caption: 'The collection' },
   ride:      { icon: '🚴', caption: 'Out on the road' },
   view:      { icon: '⛰️', caption: 'Top of the climb' },
-  leica:     { icon: '📷', caption: 'The Leica' },
   market:    { icon: '🍅', caption: 'Farmers market' },
   portrait:  { icon: '🧑‍🌾', caption: 'A friendly vendor' },
   flight:    { icon: '✈️', caption: 'Off to the Netherlands' },
-  zoey:      { icon: '🇳🇱', caption: 'Zoey, age 6' },
-  rickzoey:  { icon: '👴👧', caption: 'Grandpa and Zoey' },
   shoes:     { icon: '👟', caption: 'Zoey’s masterpiece' }
 };
 
 // Photos shown on the final contact sheet
-var SHEET = ['rick', 'closet', 'hub', 'victory', 'family'];
+var SHEET = ['rick', 'closet', 'hub', 'rickzoey', 'cutout', 'leica', 'victory', 'family'];
 
 /*
    Scene types:
@@ -375,7 +377,18 @@ var SCENES = {
       { label: '1/60 s', reply: 'Still blurry. Bikes are fast and you are, frankly, also fast.' },
       { label: '1/1000 s', right: true, reply: 'Frozen mid-pedal. Lycra has never looked so crisp.' }
     ],
-    next: 'hub'
+    next: 'bike5'
+  },
+
+  bike5: {
+    photo: 'er',
+    kicker: 'Quick flashback',
+    text: 'Remember that ride where the road won? <em>Thumbs up from the ER, though.</em> Lesson learned?',
+    choices: [
+      { label: 'Yes. Slower on the corners.', to: 'hub', reply: 'Your family would like that in writing.' },
+      { label: 'Mostly. The neon kit helps.', to: 'hub', reply: 'Visible from space. The nurses still talk about it.' },
+      { label: 'It was only a scratch', to: 'hub', reply: 'Said every cyclist ever. Helmet on, please.' }
+    ]
   },
 
   /* ---------- Photo path ---------- */
@@ -520,18 +533,22 @@ var SCENES = {
 
 var ENDINGS = {
   contact: {
+    photo: 'family',
     title: 'The Contact Sheet Ending',
     text: 'You rode, you shot, you flew across the world for Zoey. You did it all, and it was only the practice run. Retirement is going to look good on you. Whenever it starts.'
   },
   golden: {
+    photo: 'victory',
     title: 'The Golden Hour Ending',
     text: 'Sharp focus, perfect exposure, lovely framing. You’re officially a photographer now. Ansel Adams is nervous.'
   },
   money: {
+    photo: 'cutout',
     title: 'The “It’s Only Money” Ending',
     text: 'A new bike, the biggest ice cream, a Leica defended with honor. Your accountant is concerned. You are not.'
   },
   longexp: {
+    photo: 'rick',
     title: 'The Long Exposure Ending',
     text: 'A slow, easy, happy day. No rush. Something to look forward to. Soon. Ish.'
   }
@@ -663,7 +680,7 @@ function ending() {
     : state.money >= 2 ? ENDINGS.money
     : ENDINGS.longexp;
 
-  shell(null, 'victory',
+  shell(null, e.photo,
     '<div class="kicker">End of the dress rehearsal</div>' +
     '<p class="text"><em>' + e.title + '</em></p>' +
     '<p class="text" style="font-size:17px">' + e.text + '</p>' +
