@@ -281,8 +281,8 @@ var SHEET = ['rick', 'closet', 'hub', 'victory', 'family'];
 var SCENES = {
   start: {
     photo: 'rick',
-    kicker: 'Day 1 of retirement',
-    text: '6:00 a.m. Your body woke up for work. <em>Your calendar did not.</em>',
+    kicker: 'Retirement: coming soon (allegedly)',
+    text: 'It’s happening. Any month now. Possibly any year. Let’s rehearse. <em>Day 1, 6:00 a.m.</em> Your body wakes up for work. Your calendar doesn’t.',
     choices: [
       { label: 'Go back to sleep', to: 'sleep' },
       { label: 'Get dressed', to: 'closet' },
@@ -313,7 +313,7 @@ var SCENES = {
   hub: {
     photo: 'hub',
     kicker: 'What’s next?',
-    text: 'Dressed (loudly) and caffeinated. The whole day is yours. <em>No meetings. No emails.</em> You can put the phone down now. Where to?',
+    text: 'Dressed (loudly) and caffeinated. The whole day is yours. <em>No meetings. No emails.</em> (In this simulation.) Practice putting the phone down. Where to?',
     hub: true,
     choices: [
       { label: 'Ride one of the bikes', to: 'bike1', path: 'bike' },
@@ -380,7 +380,7 @@ var SCENES = {
     type: 'question',
     photo: 'leica',
     kicker: 'You and the Leica',
-    text: 'Retired, together. Your Leica is a rangefinder. <em>How do you know your shot is in focus?</em>',
+    text: 'Soon you’ll have all the time in the world for this. Your Leica is a rangefinder. <em>How do you know your shot is in focus?</em>',
     options: [
       { label: 'It beeps', reply: 'Leicas don’t beep. Leicas judge silently.' },
       { label: 'Line up the two ghost images in the little focus patch', right: true, reply: 'The double image snaps into one. Very satisfying. Very Leica.' },
@@ -456,7 +456,7 @@ var SCENES = {
   zoey0: {
     photo: 'flight',
     kicker: 'Destination: the Netherlands',
-    text: 'Zoey lives in the Netherlands. You do not. A small problem for a retired man with no calendar. <em>How are you flying?</em>',
+    text: 'Zoey lives in the Netherlands. You do not. A small problem for a man who will, any day now, have no calendar. <em>How are you flying?</em>',
     choices: [
       { label: 'Economy, middle seat', to: 'zoey1', reply: 'Nine hours between two strangers. Completely worth it.' },
       { label: 'Business class', to: 'zoey1', money: true,
@@ -518,7 +518,7 @@ var SCENES = {
 var ENDINGS = {
   contact: {
     title: 'The Contact Sheet Ending',
-    text: 'You rode, you shot, you flew across the world for Zoey. You did it all, and it was only day one. Retirement looks good on you.'
+    text: 'You rode, you shot, you flew across the world for Zoey. You did it all, and it was only the practice run. Retirement is going to look good on you. Whenever it starts.'
   },
   golden: {
     title: 'The Golden Hour Ending',
@@ -530,7 +530,7 @@ var ENDINGS = {
   },
   longexp: {
     title: 'The Long Exposure Ending',
-    text: 'A slow, easy, happy day. No rush. That’s the whole point of retirement.'
+    text: 'A slow, easy, happy day. No rush. Something to look forward to. Soon. Ish.'
   }
 };
 
@@ -663,7 +663,7 @@ function ending() {
     : ENDINGS.longexp;
 
   shell(null, 'victory',
-    '<div class="kicker">The end of day one</div>' +
+    '<div class="kicker">End of the dress rehearsal</div>' +
     '<p class="text"><em>' + e.title + '</em></p>' +
     '<p class="text" style="font-size:17px">' + e.text + '</p>' +
     buttons([{ label: 'Open your birthday card' }]));
@@ -676,6 +676,7 @@ function card() {
     '<div class="card fade">' +
       '<div class="stripes"></div>' +
       '<h1>Happy 70th,<br>Rick!</h1>' +
+      '<p class="stats">Retirement: coming soon. We’ll believe it when we see it.</p>' +
       '<div class="sheet">' + SHEET.map(function (k) {
         return '<div class="cell' + (k === 'family' ? ' wide' : '') + '">' + photoHTML(k, keys.indexOf(k)) + '</div>';
       }).join('') + '</div>' +
