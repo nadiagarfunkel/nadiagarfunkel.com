@@ -250,7 +250,8 @@ var PHOTOS = {
   leica:     { icon: '📷', caption: 'The Leica' },
   market:    { icon: '🍅', caption: 'Farmers market' },
   portrait:  { icon: '🧑‍🌾', caption: 'A friendly vendor' },
-  zoey:      { icon: '🛝', caption: 'Zoey, age 6' },
+  flight:    { icon: '✈️', caption: 'Off to the Netherlands' },
+  zoey:      { icon: '🇳🇱', caption: 'Zoey, age 6' },
   rickzoey:  { icon: '👴👧', caption: 'Grandpa and Zoey' },
   shoes:     { icon: '👟', caption: 'Zoey’s masterpiece' }
 };
@@ -317,7 +318,7 @@ var SCENES = {
     choices: [
       { label: 'Ride one of the bikes', to: 'bike1', path: 'bike' },
       { label: 'Take the Leica out', to: 'photo1', path: 'photo' },
-      { label: 'Hang out with Zoey', to: 'zoey1', path: 'zoey' },
+      { label: 'Fly across the world to see Zoey', to: 'zoey0', path: 'zoey' },
       { label: 'Call it a day', to: 'ending', ghost: true, needsOne: true }
     ]
   },
@@ -452,14 +453,28 @@ var SCENES = {
   },
 
   /* ---------- Zoey path ---------- */
+  zoey0: {
+    photo: 'flight',
+    kicker: 'Destination: the Netherlands',
+    text: 'Zoey lives in the Netherlands. You do not. A small problem for a retired man with no calendar. <em>How are you flying?</em>',
+    choices: [
+      { label: 'Economy, middle seat', to: 'zoey1', reply: 'Nine hours between two strangers. Completely worth it.' },
+      { label: 'Business class', to: 'zoey1', money: true,
+        reply: 'Lie-flat seat, warm nuts, a tiny bottle of wine. Someone glances at your boarding pass. <em>“It’s only money.”</em>' },
+      { label: 'Whatever flight lets you bring a bike', to: 'zoey1', reply: 'The airline charges you for oversized baggage. You regret nothing.' }
+    ]
+  },
+
   zoey1: {
     photo: 'zoey',
-    kicker: 'Zoey arrives',
+    kicker: 'Zoey meets you at Schiphol',
     text: 'She is six. She has a plan. <em>You are not in charge.</em>',
     choices: [
       { label: 'Playground', to: 'zoey2', reply: 'She runs straight for the tallest slide. You bring the Leica.' },
-      { label: 'Ice cream', to: 'zoey2', money: true,
-        reply: 'She orders the biggest one, with extra toppings. You look at the price. <em>“It’s only money.”</em>' }
+      { label: 'Stroopwafels at the market', to: 'zoey2', money: true,
+        reply: 'She picks the giant one, fresh off the iron, extra caramel. Then a second one. <em>“It’s only money.”</em>' },
+      { label: 'A bike ride, Dutch style', to: 'zoey2',
+        reply: 'Finally, a country that gets you. Zoey rides up front in the cargo bike and gives very confident directions.' }
     ]
   },
 
@@ -503,7 +518,7 @@ var SCENES = {
 var ENDINGS = {
   contact: {
     title: 'The Contact Sheet Ending',
-    text: 'You rode, you shot, you spent the day with Zoey. You did it all, and it was only day one. Retirement looks good on you.'
+    text: 'You rode, you shot, you flew across the world for Zoey. You did it all, and it was only day one. Retirement looks good on you.'
   },
   golden: {
     title: 'The Golden Hour Ending',
