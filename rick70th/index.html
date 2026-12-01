@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>What's Next, Rick?</title>
 <style>
+  /* Matches nadiagarfunkel.com: Hauora, silk background, dark boxes, outlined buttons */
   @font-face {
     font-family: 'Hauora';
     src: url('../fonts/Hauora-Regular.woff2') format('woff2');
@@ -14,18 +15,15 @@
   }
 
   :root {
-    --ink: #1d1a17;
-    --paper: #f6efe2;
-    --frame: #fff9ee;
-    --line: rgba(255, 255, 255, 0.85);
-    /* Shirt colors: loud on purpose */
-    --c1: #ff5a36;
-    --c2: #1fb5a8;
-    --c3: #ffc531;
-    --c4: #ff4f9a;
-    --c5: #4b6bff;
-    --right: #1f9e5a;
-    --wrong: #d8452b;
+    --white: #ffffff;
+    --white-mid: rgba(255, 255, 255, 0.9);
+    --white-dim: rgba(255, 255, 255, 0.72);
+    --rule: rgba(255, 255, 255, 0.28);
+    --base: #0b1110;
+    --box: rgba(0, 0, 0, 0.65);
+    --shadow: 0 1px 14px rgba(0, 0, 0, 0.6), 0 1px 2px rgba(0, 0, 0, 0.5);
+    --right: #8fe0b0;
+    --wrong: #ffab96;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -34,11 +32,24 @@
 
   body {
     font-family: 'Hauora', 'Helvetica Neue', Arial, sans-serif;
-    background: var(--ink);
-    color: var(--paper);
+    background: var(--base);
+    color: var(--white);
     display: flex;
     justify-content: center;
+    text-shadow: var(--shadow);
     -webkit-font-smoothing: antialiased;
+  }
+  .has-silk body { background: transparent; }
+
+  /* Same animated background as the main site (../silk.js) */
+  #silk {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+    display: block;
+    pointer-events: none;
   }
 
   .app {
@@ -52,7 +63,7 @@
     gap: 16px;
   }
 
-  /* Top bar: film-style frame counter and the Rick-o-meter */
+  /* Top bar: frame counter and the Rick-o-meter */
   .bar {
     display: flex;
     justify-content: space-between;
@@ -61,9 +72,9 @@
     font-size: 12px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: rgba(246, 239, 226, 0.6);
+    color: var(--white-dim);
   }
-  .bar strong { color: var(--c3); font-weight: 400; }
+  .bar strong { color: var(--white); font-weight: 400; }
   .bar span:first-child { white-space: nowrap; }
   .bar span:last-child { text-align: right; }
 
@@ -71,8 +82,7 @@
   .viewfinder {
     position: relative;
     aspect-ratio: 3 / 2;
-    background: #2a2622;
-    border-radius: 6px;
+    background: var(--box);
     overflow: hidden;
   }
   .viewfinder img {
@@ -86,18 +96,19 @@
     position: absolute;
     inset: 9%;
     pointer-events: none;
+    --line: rgba(255, 255, 255, 0.85);
     background:
-      linear-gradient(var(--line), var(--line)) top left / 22px 2px no-repeat,
-      linear-gradient(var(--line), var(--line)) top left / 2px 22px no-repeat,
-      linear-gradient(var(--line), var(--line)) top right / 22px 2px no-repeat,
-      linear-gradient(var(--line), var(--line)) top right / 2px 22px no-repeat,
-      linear-gradient(var(--line), var(--line)) bottom left / 22px 2px no-repeat,
-      linear-gradient(var(--line), var(--line)) bottom left / 2px 22px no-repeat,
-      linear-gradient(var(--line), var(--line)) bottom right / 22px 2px no-repeat,
-      linear-gradient(var(--line), var(--line)) bottom right / 2px 22px no-repeat;
+      linear-gradient(var(--line), var(--line)) top left / 22px 1px no-repeat,
+      linear-gradient(var(--line), var(--line)) top left / 1px 22px no-repeat,
+      linear-gradient(var(--line), var(--line)) top right / 22px 1px no-repeat,
+      linear-gradient(var(--line), var(--line)) top right / 1px 22px no-repeat,
+      linear-gradient(var(--line), var(--line)) bottom left / 22px 1px no-repeat,
+      linear-gradient(var(--line), var(--line)) bottom left / 1px 22px no-repeat,
+      linear-gradient(var(--line), var(--line)) bottom right / 22px 1px no-repeat,
+      linear-gradient(var(--line), var(--line)) bottom right / 1px 22px no-repeat;
   }
 
-  /* Placeholder until the real photo is in photos/ */
+  /* Illustrated card for scenes without a photo */
   .placeholder {
     position: absolute;
     inset: 0;
@@ -106,32 +117,43 @@
     justify-content: center;
     padding: 18%;
     text-align: center;
-    font-size: 15px;
-    line-height: 1.4;
-    color: rgba(255, 255, 255, 0.92);
-    background: linear-gradient(135deg, var(--a), var(--b));
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--white-dim);
+  }
+  .placeholder .icon { font-size: 46px; line-height: 1.15; margin-bottom: 10px; letter-spacing: 0; text-shadow: none; }
+
+  /* Text panel: the site's dark box */
+  .panel {
+    background: var(--box);
+    padding: 20px 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
   }
 
   .kicker {
     font-size: 12px;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--c2);
+    color: var(--white-dim);
   }
 
   .text {
-    font-size: 19px;
+    font-size: 18px;
     line-height: 1.5;
+    color: var(--white-mid);
   }
-  .text em { font-style: normal; color: var(--c3); }
+  .text em { font-style: normal; color: var(--white); }
+  .reply em { font-style: normal; }
 
   .reply {
     font-size: 17px;
     line-height: 1.5;
-    padding: 14px 16px;
-    border-radius: 10px;
-    background: rgba(246, 239, 226, 0.08);
-    border-left: 4px solid var(--c3);
+    padding-left: 14px;
+    border-left: 1px solid var(--white);
   }
   .reply.right { border-left-color: var(--right); }
   .reply.wrong { border-left-color: var(--wrong); }
@@ -142,84 +164,77 @@
     text-transform: uppercase;
     margin-bottom: 4px;
   }
-  .reply.right .tag { color: #6fdc9d; }
-  .reply.wrong .tag { color: #ff8a73; }
+  .reply.right .tag { color: var(--right); }
+  .reply.wrong .tag { color: var(--wrong); }
 
   .choices {
     display: flex;
     flex-direction: column;
     gap: 10px;
     margin-top: auto;
+    padding-top: 6px;
   }
 
+  /* Outlined buttons, like the site's Send button */
   button {
     font: inherit;
-    font-size: 17px;
+    font-size: 16px;
     text-align: left;
-    padding: 15px 18px;
-    border: 0;
-    border-radius: 12px;
-    color: var(--ink);
-    background: var(--bg, var(--c3));
-    cursor: pointer;
-    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
-    transition: transform 0.08s;
-  }
-  button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
-  button:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
-  button.ghost {
+    padding: 13px 16px;
     background: transparent;
-    color: var(--paper);
-    border: 1px solid rgba(246, 239, 226, 0.35);
-    box-shadow: none;
+    color: var(--white);
+    border: 1px solid var(--white);
+    border-radius: 0;
+    text-shadow: var(--shadow);
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
   }
+  button:hover, button:active { background: var(--white); color: var(--base); text-shadow: none; }
+  button:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
+  button.ghost { border-color: var(--rule); color: var(--white-dim); }
+  button.ghost:hover, button.ghost:active { background: var(--white); color: var(--base); }
   button .done { float: right; opacity: 0.7; }
 
   /* Birthday card */
   .card {
-    background: var(--frame);
-    color: var(--ink);
-    border-radius: 14px;
-    padding: 22px 20px;
+    background: var(--box);
+    padding: 26px 20px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 16px;
+    text-align: center;
   }
   .card h1 {
     font-weight: 400;
-    font-size: 30px;
-    line-height: 1.15;
+    font-size: 20px;
+    line-height: 1.4;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
   }
-  .card .stripes {
-    height: 10px;
-    border-radius: 5px;
-    background: linear-gradient(90deg, var(--c1) 0 20%, var(--c3) 20% 40%, var(--c2) 40% 60%, var(--c4) 60% 80%, var(--c5) 80%);
-  }
+  .card .sub { font-size: 16px; color: var(--white-mid); line-height: 1.5; }
   .sheet {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    padding: 8px;
-    background: #111;
-    border-radius: 6px;
+    gap: 4px;
   }
   .sheet .cell {
     position: relative;
     aspect-ratio: 3 / 2;
     overflow: hidden;
-    border-radius: 2px;
-    background: #2a2622;
+    background: rgba(255, 255, 255, 0.06);
   }
   .sheet img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .sheet .placeholder { font-size: 10px; padding: 6px; }
-  .placeholder .icon { font-size: 46px; line-height: 1.15; margin-bottom: 6px; }
+  .sheet .placeholder { font-size: 9px; padding: 6px; }
   .sheet .placeholder .icon { font-size: 22px; }
   .sheet .cell.wide { grid-column: span 2; aspect-ratio: auto; }
   .sheet .cell.wide img { position: absolute; inset: 0; }
-  .messages { display: flex; flex-direction: column; gap: 10px; }
-  .messages p { font-size: 16px; line-height: 1.45; }
-  .messages span { display: block; font-size: 13px; color: #7a6f63; margin-top: 2px; }
-  .stats { font-size: 14px; color: #5d544b; line-height: 1.5; }
+  .stats {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--white-dim);
+    line-height: 1.8;
+  }
 
   .fade { animation: fade 0.35s ease; }
   @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -227,6 +242,7 @@
 </style>
 </head>
 <body>
+<canvas id="silk" aria-hidden="true"></canvas>
 <main class="app" id="app" aria-live="polite"></main>
 
 <script>
@@ -255,19 +271,6 @@ var PHOTOS = {
   rickzoey:  { icon: '👴👧', caption: 'Grandpa and Zoey' },
   shoes:     { icon: '👟', caption: 'Zoey’s masterpiece' }
 };
-
-// Placeholder gradients cycle through the shirt colors
-var GRADIENTS = [
-  ['#ff5a36', '#ffc531'], ['#1fb5a8', '#4b6bff'], ['#ff4f9a', '#ff5a36'],
-  ['#4b6bff', '#1fb5a8'], ['#ffc531', '#ff4f9a']
-];
-
-// Messages for the birthday card (replace with the real ones)
-var MESSAGES = [
-  { text: 'Happy 70th! Message from Nadia goes here.', from: 'Nadia' },
-  { text: 'Message from Zoey goes here (dictated, probably).', from: 'Zoey, age 6' },
-  { text: 'Message from someone else goes here.', from: 'Family' }
-];
 
 // Photos shown on the final contact sheet
 var SHEET = ['rick', 'closet', 'hub', 'victory', 'family'];
@@ -562,8 +565,7 @@ function photoHTML(key, i) {
   if (p.file) {
     return '<img src="photos/' + p.file + '" alt="" style="object-position:' + (p.pos || 'center') + '">';
   }
-  var g = GRADIENTS[(i || 0) % GRADIENTS.length];
-  return '<div class="placeholder" style="--a:' + g[0] + ';--b:' + g[1] + '">' +
+  return '<div class="placeholder">' +
     '<div><div class="icon">' + (p.icon || '📷') + '</div>' + (p.caption || '') + '</div></div>';
 }
 
@@ -580,14 +582,13 @@ function shell(sceneKey, photoKey, inner) {
     '<div class="bar"><span>Frame ' + String(state.frame).padStart(2, '0') + '</span>' +
     '<span>Rick-o-meter: <strong>' + rank() + '</strong></span></div>' +
     '<div class="viewfinder fade">' + photoHTML(photoKey, keys.indexOf(photoKey)) + '</div>' +
-    '<div class="fade" style="display:flex;flex-direction:column;gap:14px;flex:1">' + inner + '</div>';
+    '<div class="panel fade">' + inner + '</div>';
   window.scrollTo(0, 0);
 }
 
 function buttons(list) {
-  var colors = ['var(--c3)', 'var(--c2)', 'var(--c4)', 'var(--c1)', 'var(--c5)'];
   return '<div class="choices">' + list.map(function (b, i) {
-    return '<button data-i="' + i + '"' + (b.ghost ? ' class="ghost"' : ' style="--bg:' + colors[i % colors.length] + '"') + '>' +
+    return '<button data-i="' + i + '"' + (b.ghost ? ' class="ghost"' : '') + '>' +
       b.label + (b.doneMark ? '<span class="done">✓</span>' : '') + '</button>';
   }).join('') + '</div>';
 }
@@ -674,19 +675,14 @@ function card() {
   var keys = Object.keys(PHOTOS);
   app.innerHTML =
     '<div class="card fade">' +
-      '<div class="stripes"></div>' +
-      '<h1>Happy 70th,<br>Rick!</h1>' +
-      '<p class="stats">Retirement: coming soon. We’ll believe it when we see it.</p>' +
+      '<h1>Happy 70th, Rick</h1>' +
       '<div class="sheet">' + SHEET.map(function (k) {
         return '<div class="cell' + (k === 'family' ? ' wide' : '') + '">' + photoHTML(k, keys.indexOf(k)) + '</div>';
       }).join('') + '</div>' +
-      '<div class="messages">' + MESSAGES.map(function (m) {
-        return '<p>' + esc(m.text) + '<span>— ' + esc(m.from) + '</span></p>';
-      }).join('') + '</div>' +
+      '<p class="sub">Retirement: coming soon.<br>We’ll believe it when we see it.</p>' +
       '<p class="stats">Shots nailed: ' + state.right + ' of ' + state.asked +
-        ' · “It’s only money” count: ' + state.money +
-        ' · Final rank: ' + rank() + '</p>' +
-      '<div class="stripes"></div>' +
+        '<br>“It’s only money” count: ' + state.money +
+        '<br>Final rank: ' + rank() + '</p>' +
     '</div>' +
     buttons([{ label: 'Play again', ghost: true }]);
   bind([function () { reset(); show('start'); }]);
@@ -696,5 +692,6 @@ function card() {
 reset();
 show('start');
 </script>
+<script src="../silk.js" defer></script>
 </body>
 </html>
