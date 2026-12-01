@@ -29,6 +29,7 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   html, body { min-height: 100%; }
+  html { background: var(--base); }
 
   body {
     font-family: 'Hauora', 'Helvetica Neue', Arial, sans-serif;
@@ -212,6 +213,7 @@
     text-transform: uppercase;
   }
   .card .sub { font-size: 16px; color: var(--white-mid); line-height: 1.5; }
+  .featured img { display: block; max-height: 380px; width: auto; max-width: 100%; margin: 0 auto; }
   .sheet {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -263,6 +265,11 @@ var PHOTOS = {
   leica:     { file: 'interview.jpg', pos: 'center 40%' },
   er:        { file: 'er.jpg',      pos: 'center 45%' },
   cutout:    { file: 'ski-cutout.jpg', pos: 'center 68%' },
+  horse:     { file: 'horse.jpg',   pos: 'center 40%' },
+  tour:      { file: 'tour.jpg',    pos: 'center 55%' },
+  ikea:      { file: 'ikea.jpg',    pos: 'center 45%' },
+  orange:    { file: 'orange.jpg',  pos: 'center 38%' },
+  baby:      { file: 'baby.jpg',    pos: 'center' },
   // Illustrated cards until real photos replace them
   sleep:     { icon: '😴', caption: '6:01 a.m.' },
   bikes:     { icon: '🚲🚲🚲<br>🚲🚲🚲', caption: 'The collection' },
@@ -275,7 +282,7 @@ var PHOTOS = {
 };
 
 // Photos shown on the final contact sheet
-var SHEET = ['rick', 'closet', 'hub', 'rickzoey', 'cutout', 'leica', 'victory', 'family'];
+var SHEET = ['rick', 'closet', 'orange', 'rickzoey', 'horse', 'ikea', 'tour', 'leica', 'cutout', 'victory', 'family'];
 
 /*
    Scene types:
@@ -343,9 +350,9 @@ var SCENES = {
 
   bike2: {
     type: 'question',
-    photo: 'ride',
+    photo: 'horse',
     kicker: 'Very important cycling science',
-    text: 'The correct number of bikes to own is…',
+    text: 'The correct number of bikes to own is… <em>(The horse does not count.)</em>',
     options: [
       { label: 'However many fit in the garage', reply: 'Close. But garages can be expanded.' },
       { label: 'N + 1, where N is the number you own now', right: true, reply: 'Peer-reviewed. Irrefutable. Your family has stopped arguing.' },
@@ -356,9 +363,9 @@ var SCENES = {
 
   bike3: {
     type: 'question',
-    photo: 'view',
-    kicker: 'Mid-ride photo stop',
-    text: 'You stop at the top of a climb. Huge view. You pull out the Leica. <em>Where do you put the horizon?</em>',
+    photo: 'tour',
+    kicker: 'Roadside at the Tour de France',
+    text: 'Waiting for the peloton, in sandals. Mountains everywhere. You pull out the Leica. <em>Where do you put the horizon?</em>',
     options: [
       { label: 'Dead center, nice and balanced', reply: 'It works, but it splits the photo in two. Try the top or bottom third.' },
       { label: 'On the top or bottom third of the frame', right: true, reply: 'Rule of thirds. More sky for drama, more land for detail. Gorgeous.' },
@@ -419,9 +426,9 @@ var SCENES = {
   },
 
   photo3: {
-    photo: 'leica',
+    photo: 'ikea',
     kicker: 'A stranger approaches',
-    text: '“Is that a Leica? Those cost a fortune!”',
+    text: 'You’re in matching IKEA bucket hats. Total cost: 99 cents. A stranger points at your camera: <em>“Is that a Leica? Those cost a fortune!”</em>',
     choices: [
       { label: '“It’s only money.”', to: 'photo4', money: true, reply: 'The stranger nods slowly. You have won this exchange.' },
       { label: 'Explain the history of Leica (45 minutes)', to: 'photo4', reply: 'They’ve left. You finish the story anyway.' },
@@ -444,20 +451,20 @@ var SCENES = {
 
   photo5: {
     type: 'question',
-    photo: 'portrait',
+    photo: 'orange',
     kicker: 'A portrait',
-    text: 'You want a vendor sharp, with the background melting into a dreamy blur. <em>Which aperture?</em>',
+    text: 'Portrait time. You want your subject sharp, with the busy street behind them melting into a dreamy blur. <em>Which aperture?</em>',
     options: [
       { label: 'f/2', right: true, reply: 'Wide open. Soft background, sharp face. That Leica glow.' },
       { label: 'f/11', reply: 'Everything is sharp, including the trash can behind them.' },
-      { label: 'f/22', reply: 'Even the clouds are in focus. The vendor is not impressed.' }
+      { label: 'f/22', reply: 'Even the taxis are in focus. Your subject is not impressed.' }
     ],
     next: 'photo6'
   },
 
   photo6: {
     type: 'question',
-    photo: 'portrait',
+    photo: 'orange',
     kicker: 'Framing',
     text: 'Your subject is standing near the edge of the frame. <em>Which way should they face?</em>',
     options: [
@@ -693,6 +700,7 @@ function card() {
   app.innerHTML =
     '<div class="card fade">' +
       '<h1>Happy 70th, Rick</h1>' +
+      '<div class="featured"><img src="photos/baby.jpg" alt="Rick with baby Nadia"></div>' +
       '<div class="sheet">' + SHEET.map(function (k) {
         return '<div class="cell' + (k === 'family' ? ' wide' : '') + '">' + photoHTML(k, keys.indexOf(k)) + '</div>';
       }).join('') + '</div>' +
