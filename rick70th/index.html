@@ -212,6 +212,10 @@
   }
   .sheet img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .sheet .placeholder { font-size: 10px; padding: 6px; }
+  .placeholder .icon { font-size: 46px; line-height: 1.15; margin-bottom: 6px; }
+  .sheet .placeholder .icon { font-size: 22px; }
+  .sheet .cell.wide { grid-column: span 2; aspect-ratio: auto; }
+  .sheet .cell.wide img { position: absolute; inset: 0; }
   .messages { display: flex; flex-direction: column; gap: 10px; }
   .messages p { font-size: 16px; line-height: 1.45; }
   .messages span { display: block; font-size: 13px; color: #7a6f63; margin-top: 2px; }
@@ -232,21 +236,23 @@
    Until a file exists, a colored placeholder shows the caption.
    ============================================================ */
 var PHOTOS = {
-  rick:      { file: 'rick.jpg',      caption: 'Photo: Rick, ideally in a two-collar outfit' },
-  sleep:     { file: 'sleep.jpg',     caption: 'Photo: a bed, a sunrise, or Rick napping' },
-  closet:    { file: 'closet.jpg',    caption: 'Photo: Rick’s loudest shirt (or shoes)' },
-  hub:       { file: 'hub.jpg',       caption: 'Photo: Rick looking out at the day' },
-  bikes:     { file: 'bikes.jpg',     caption: 'Photo: the bike collection' },
-  ride:      { file: 'ride.jpg',      caption: 'Photo: Rick on a ride' },
-  view:      { file: 'view.jpg',      caption: 'Photo: a view from a ride' },
-  leica:     { file: 'leica.jpg',     caption: 'Photo: Rick with the Leica' },
-  market:    { file: 'market.jpg',    caption: 'Photo: something Rick has shot' },
-  portrait:  { file: 'portrait.jpg',  caption: 'Photo: a portrait Rick took' },
-  zoey:      { file: 'zoey.jpg',      caption: 'Photo: Zoey' },
-  rickzoey:  { file: 'rick-zoey.jpg', caption: 'Photo: Rick and Zoey together' },
-  shoes:     { file: 'shoes.jpg',     caption: 'Photo: Rick’s shoes (Zoey’s masterpiece)' },
-  sunset:    { file: 'sunset.jpg',    caption: 'Photo: golden hour' },
-  family:    { file: 'family.jpg',    caption: 'Photo: the whole family' }
+  // Real photos (pos = which part of the photo to keep when cropped)
+  rick:      { file: 'chair.jpg',   pos: 'center 48%' },
+  closet:    { file: 'costume.jpg', pos: 'center 30%' },
+  hub:       { file: 'tie.jpg',     pos: 'center 38%' },
+  victory:   { file: 'stadium.jpg', pos: 'center 30%' },
+  family:    { file: 'family.jpg',  pos: 'center 55%' },
+  // Illustrated cards until real photos replace them
+  sleep:     { icon: '😴', caption: '6:01 a.m.' },
+  bikes:     { icon: '🚲🚲🚲<br>🚲🚲🚲', caption: 'The collection' },
+  ride:      { icon: '🚴', caption: 'Out on the road' },
+  view:      { icon: '⛰️', caption: 'Top of the climb' },
+  leica:     { icon: '📷', caption: 'The Leica' },
+  market:    { icon: '🍅', caption: 'Farmers market' },
+  portrait:  { icon: '🧑‍🌾', caption: 'A friendly vendor' },
+  zoey:      { icon: '🛝', caption: 'Zoey, age 6' },
+  rickzoey:  { icon: '👴👧', caption: 'Grandpa and Zoey' },
+  shoes:     { icon: '👟', caption: 'Zoey’s masterpiece' }
 };
 
 // Placeholder gradients cycle through the shirt colors
@@ -263,7 +269,7 @@ var MESSAGES = [
 ];
 
 // Photos shown on the final contact sheet
-var SHEET = ['rick', 'rickzoey', 'bikes', 'leica', 'zoey', 'family'];
+var SHEET = ['rick', 'closet', 'hub', 'victory', 'family'];
 
 /*
    Scene types:
@@ -295,7 +301,7 @@ var SCENES = {
   closet: {
     photo: 'closet',
     kicker: 'The big decision',
-    text: 'You open the closet. It is extremely colorful in there. <em>How many collars today?</em>',
+    text: 'You open the closet. It is extremely colorful in there. Last time you went full ceremonial. <em>How many collars today?</em>',
     choices: [
       { label: 'One collar, like a normal person', to: 'hub', reply: 'Your family calls to ask if you’re feeling okay.' },
       { label: 'Two collars, both popped', to: 'hub', reply: 'Classic. The neighbors shield their eyes. A passing bird stops to look.' },
@@ -306,7 +312,7 @@ var SCENES = {
   hub: {
     photo: 'hub',
     kicker: 'What’s next?',
-    text: 'Dressed (loudly) and caffeinated. The whole day is yours. <em>No meetings. No emails. No boss.</em> Where to?',
+    text: 'Dressed (loudly) and caffeinated. The whole day is yours. <em>No meetings. No emails.</em> You can put the phone down now. Where to?',
     hub: true,
     choices: [
       { label: 'Ride one of the bikes', to: 'bike1', path: 'bike' },
@@ -537,10 +543,13 @@ function rank() {
 }
 
 function photoHTML(key, i) {
-  var p = PHOTOS[key] || { file: '', caption: '' };
+  var p = PHOTOS[key] || {};
+  if (p.file) {
+    return '<img src="photos/' + p.file + '" alt="" style="object-position:' + (p.pos || 'center') + '">';
+  }
   var g = GRADIENTS[(i || 0) % GRADIENTS.length];
-  return '<div class="placeholder" style="--a:' + g[0] + ';--b:' + g[1] + '">' + p.caption + '</div>' +
-    '<img src="photos/' + p.file + '" alt="" onload="this.previousElementSibling.remove()" onerror="this.remove()">';
+  return '<div class="placeholder" style="--a:' + g[0] + ';--b:' + g[1] + '">' +
+    '<div><div class="icon">' + (p.icon || '📷') + '</div>' + (p.caption || '') + '</div></div>';
 }
 
 function esc(s) {
@@ -638,7 +647,7 @@ function ending() {
     : state.money >= 2 ? ENDINGS.money
     : ENDINGS.longexp;
 
-  shell(null, 'sunset',
+  shell(null, 'victory',
     '<div class="kicker">The end of day one</div>' +
     '<p class="text"><em>' + e.title + '</em></p>' +
     '<p class="text" style="font-size:17px">' + e.text + '</p>' +
@@ -653,7 +662,7 @@ function card() {
       '<div class="stripes"></div>' +
       '<h1>Happy 70th,<br>Rick!</h1>' +
       '<div class="sheet">' + SHEET.map(function (k) {
-        return '<div class="cell">' + photoHTML(k, keys.indexOf(k)) + '</div>';
+        return '<div class="cell' + (k === 'family' ? ' wide' : '') + '">' + photoHTML(k, keys.indexOf(k)) + '</div>';
       }).join('') + '</div>' +
       '<div class="messages">' + MESSAGES.map(function (m) {
         return '<p>' + esc(m.text) + '<span>— ' + esc(m.from) + '</span></p>';
